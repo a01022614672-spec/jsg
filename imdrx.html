@@ -1,1 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>모바일 테트리스</title>
+    <style>
+        body { 
+            background: #222; color: white; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; height: 100vh; margin: 0; 
+            font-family: sans-serif; touch-action: manipulation; 
+        }
+        canvas { border: 2px solid #fff; background: #000; width: 240px; height: 480px; }
+        .controls { display: grid; grid-template-columns: repeat(3, 80px); gap: 10px; margin-top: 20px; }
+        button { 
+            padding: 20px; font-size: 18px; border-radius: 10px; border: none; 
+            background: #444; color: white; touch-action: manipulation; 
+        }
+        button:active { background: #666; }
+        #score { margin-bottom: 10px; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <div id="score">점수: 0</div>
+    <canvas id="tetris" width="120" height="240"></canvas>
+    <div class="controls">
+        <button onclick="move(-1)">◀</button>
+        <button onclick="rotate()">▲</button>
+        <button onclick="move(1)">▶</button>
+        <div style="grid-column: span 3; text-align: center;">
+            <button style="width: 100%;" onclick="drop()">▼</button>
+        </div>
+    </div>
 
+    <script>
+        const canvas = document.getElementById('tetris');
+        const ctx = canvas.getContext('2d');
+        ctx.scale(12, 12);
+        
+        // 블록 형태 정의
+        function createPiece(type) {
+            if (type === 'T') return [[0, 1, 0], [1, 1, 1], [0, 0, 0]];
+            if (type === 'O') return [[2, 2], [2, 2]];
+            if (type === 'L') return [[0, 3, 0], [0, 3, 0], [0, 3, 3]];
+            if (type === 'J') return [[0, 4, 0], [0, 4, 0], [4, 4, 0]];
+            if (type === 'I') return [[0, 5, 0, 0], [0, 5, 0, 0], [0, 5, 0, 0], [0, 5, 0, 0]];
+            if (type === 'S') return [[0, 6, 6], [6, 6, 0], [0, 0, 0]];
+            if (type === 'Z') return [[7, 7, 0], [0, 7, 7], [0, 0, 0]];
+        }
+
+        const arena = Array.from({length: 20}, () => Array(10).fill(0));
+        let player = { pos: {x: 3, y: 0}, matrix: createPiece('T'), score: 0 };
+
+        // 화면 그리기
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawMatrix(arena, {x: 0, y: 0});
+            drawMatrix(player.matrix, player.pos);
+        }
+
+        function drawMatrix(matrix, offset) {
+            matrix.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    if (value !== 0) {
+                        ctx.fillStyle = ['red', 'yellow', 'blue', 'green', 'cyan', 'purple', 'orange'][value - 1];
+                        ctx.fillRect(x + offset.x, y + offset.y, 1, 1);
+                    }
+                });
+            });
+        }
+
+        // 충돌 체크
+        function collide(arena, player) {
+            const [m, o] = [player.matrix, player.pos];
+            for (let y = 0; y < m.length; ++y) {
+                for (let x = 0; x < m[y].length; ++x) {
+                    if (m[y][x] !== 0 && (arena[y + o.y] && arena[y + o.y][x + o.x]) !== 0) return true;
+                }
+            }
+            return false;
+        }
+
+        // 블록 고정
+        function merge(arena, player) {
+            player.matrix.forEach
